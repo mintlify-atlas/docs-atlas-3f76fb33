@@ -1,0 +1,97 @@
+---
+title: "openpilot supported cars: 300+ makes, models, and brands"
+description: "openpilot supports 300+ cars across Toyota, Honda, Hyundai, GM, Ford, VW, and more — learn about ACC tiers and which stock features openpilot replaces."
+---
+
+openpilot supports over 333 vehicles across most major automotive brands. The full car list is maintained in [opendbc](https://github.com/commaai/opendbc), which is the open-source library that handles CAN bus communication for every supported platform. A supported car is one that works out of the box when you install a comma device — no tuning or configuration required.
+
+<Note>
+  Every supported car also requires a car-specific harness from [comma.ai/shop](https://comma.ai/shop). The harness plugs into your vehicle's existing ADAS connector without any permanent modifications.
+</Note>
+
+## What "supported" means
+
+A supported vehicle receives the full openpilot feature set:
+
+| Feature | Behavior |
+|---|---|
+| Automated Lane Centering (ALC) | openpilot steers to keep the car centered in the lane using the supercombo neural network |
+| Lane Departure Warning (LDW) | openpilot warns when the car drifts from its lane without a turn signal |
+| Forward Collision Warning (FCW) | openpilot FCW runs in addition to the car's stock FCW |
+| Driver Monitoring (DM) | The cabin camera monitors driver attention throughout the drive |
+| Adaptive Cruise Control (ACC) | Supported on select cars — see the ACC column below |
+
+## Stock feature replacement
+
+openpilot integrates with the car's existing ADAS ECUs over CAN and replaces specific stock features in every supported car:
+
+- **Stock Lane Keep Assist (LKA) and stock ALC** are replaced by openpilot ALC, which only activates when the user engages openpilot.
+- **Stock LDW** is replaced by openpilot LDW.
+
+On cars where the ACC column shows `openpilot` or `openpilot available`:
+
+- **Stock ACC** is replaced by openpilot ACC, which uses the supercombo model's lead-vehicle predictions fused with radar for following distance and speed control.
+- **openpilot FCW** operates in addition to the car's stock FCW — the stock system remains active.
+
+All other stock safety features are preserved. This includes Automatic Emergency Braking (AEB), blind spot warning, auto high-beam, and side collision warning.
+
+### ACC column values
+
+The ACC column in the supported car list has three possible values:
+
+| Value | Meaning |
+|---|---|
+| `openpilot` | openpilot fully controls ACC; stock ACC is replaced |
+| `openpilot available` | openpilot ACC is available but requires the stock ACC to be active first (PCM cruise) |
+| `Stock` | openpilot does not control longitudinal; stock ACC remains active while openpilot steers |
+
+## Supported brands
+
+openpilot supports vehicles from the following brands. The full list with specific model years, trim requirements, and hardware is in [docs/CARS.md](https://github.com/commaai/openpilot/blob/master/docs/CARS.md) on GitHub.
+
+<CardGroup cols={3}>
+  <Card title="Toyota / Lexus" icon="car">
+    One of the most widely supported brands, including Camry, Corolla, RAV4, Prius, Highlander, and Lexus equivalents.
+  </Card>
+  <Card title="Honda / Acura" icon="car">
+    Supported via Honda Sensing, including Civic, Accord, CR-V, Pilot, Odyssey, and Acura ILX, RDX, TLX, MDX.
+  </Card>
+  <Card title="Hyundai / Kia / Genesis" icon="car">
+    Extensive support across the HDA and HDA II platforms, including Ioniq, Tucson, Sonata, Elantra, Telluride, Genesis G70/G80/GV80, and more.
+  </Card>
+  <Card title="GM (Chevrolet / GMC / Buick / Cadillac)" icon="car">
+    Supported on models with Super Cruise-compatible hardware, including Bolt EV/EUV, Equinox, Silverado, Sierra, and Trailblazer.
+  </Card>
+  <Card title="Ford / Lincoln" icon="car">
+    Supported on Co-Pilot360 equipped models including Bronco Sport, Escape, Explorer, F-150, Maverick, Mustang Mach-E, and Expedition.
+  </Card>
+  <Card title="Volkswagen / Audi / SEAT / ŠKODA / CUPRA" icon="car">
+    Supported via the VW MQB and MEB platforms using the J533 gateway, including Golf, Passat, Tiguan, Audi A3/Q3, and related models.
+  </Card>
+  <Card title="Chrysler / Jeep / Dodge / Ram / Fiat" icon="car">
+    Supported on FCA platform vehicles including Pacifica, Durango, and Cherokee variants.
+  </Card>
+  <Card title="Subaru" icon="car">
+    Supported on EyeSight-equipped models including Outback, Forester, Crosstrek, and Legacy.
+  </Card>
+  <Card title="Nissan / Infiniti" icon="car">
+    Supported on ProPILOT Assist equipped models including Altima, Rogue, Leaf, and select Infiniti QX variants.
+  </Card>
+</CardGroup>
+
+<Note>
+  This list is not exhaustive. Additional brands including Mazda, Mercedes-Benz (select EQS/EQE models), Tesla (via special firmware), and others also have supported configurations. Check the [full car list](https://github.com/commaai/openpilot/blob/master/docs/CARS.md) for the complete and up-to-date table.
+</Note>
+
+## Full car list
+
+The complete supported car table is maintained at:
+
+- **GitHub**: [github.com/commaai/openpilot/blob/master/docs/CARS.md](https://github.com/commaai/openpilot/blob/master/docs/CARS.md)
+- **comma.ai**: [comma.ai/vehicles](https://comma.ai/vehicles)
+
+Each entry in the table shows the required trim or package, which ACC mode applies, minimum speeds for ACC and ALC engagement, steering torque rating, whether resume from stop is supported, and the hardware parts needed.
+
+## Adding support for a new car
+
+If your car is not on the list, support can be added through a car port — a contribution to the [opendbc](https://github.com/commaai/opendbc) repository. See the [car port guide](/guides/car-port) for the full process, or check the [openpilot bounties board](https://github.com/orgs/commaai/projects/26/views/1?pane=info) for cars the comma team is actively looking to support.

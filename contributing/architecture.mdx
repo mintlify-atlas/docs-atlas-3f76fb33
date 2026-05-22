@@ -1,0 +1,114 @@
+---
+title: "openpilot process architecture and data flow guide"
+description: "Overview of openpilot's process-based architecture, IPC messaging via cereal, and the key subsystems from camera capture to CAN output."
+---
+
+openpilot is built as a collection of independent processes that communicate through a shared message bus. Each process owns a narrow responsibility — camera capture, neural network inference, planning, or actuation — and coordinates with others only through typed messages. This design makes the system easier to reason about, test in isolation, and extend without coupling unrelated subsystems.
+
+## Process overview
+
+<CardGroup cols={2}>
+  <Card title="manager.py" icon="server">
+    The system supervisor. Starts, monitors, and restarts all other processes. Tracks ignition state and transitions processes between on-road and off-road modes.
+  </Card>
+  <Card title="selfdrived.py" icon="sliders">
+    The high-level state machine. Manages openpilot's enabled/engaged states, evaluates safety events, and publishes alerts to the UI and other processes.
+  </Card>
+  <Card title="controlsd.py" icon="gauge">
+    The low-level control loop running at 100 Hz. Runs PID and torque-based lateral controllers alongside a longitudinal controller to produce actuator commands.
+  </Card>
+  <Card title="modeld.py" icon="brain">
+    Neural network inference for the supercombo driving model. Consumes camera frames via VisionIPC and publishes trajectory predictions and model metadata.
+  </Card>
+  <Card title="dmonitoringmodeld.py" icon="eye">
+    Driver monitoring inference. Runs a separate neural network on the driver-facing camera to detect distraction and drowsiness.
+  </Card>
+  <Card title="plannerd.py" icon="route">
+    Longitudinal planning. Consumes model outputs and radar data to produce a longitudinal plan, and monitors for lane departure warnings.
+  </Card>
+  <Card title="pandad" icon="plug">
+    CAN bus communication. Reads vehicle state from the panda hardware device and sends actuator commands back to the car via CAN frames.
+  </Card>
+  <Card title="camerad" icon="camera">
+    Camera capture. Reads raw frames from the road-facing, wide-angle, and driver-facing cameras and publishes them over VisionIPC for model consumers.
+  </Card>
+  <Card title="loggerd" icon="database">
+    Route and telemetry logging. Records all cereal messages to disk for review, debugging, and upload as training data.
+  </Card>
+</CardGroup>
+
+## Process startup sequence
+
+`manager.py` is the entry point for the entire system. It handles registration, parameter initialization, and supervised process lifecycle management.
+
+<Steps>
+  <Step title="manager initializes">
+    `manager.py` runs `manager_init()`: clears stale parameters, creates shared memory paths, registers the device, and prepares all managed processes for launch.
+  </Step>
+  <Step title="off-road processes start">
+    Processes that run regardless of ignition — including `athenad`, `uploader`, and `updated` — are started immediately.
+  </Step>
+  <Step title="ignition detected">
+    The manager polls `pandaStates` over the message bus. When ignition is detected, it transitions to on-road mode and clears the relevant parameter flags.
+  </Step>
+  <Step title="on-road processes start">
+    `camerad`, `modeld`, `dmonitoringmodeld`, `selfdrived`, `controlsd`, `plannerd`, `pandad`, and `loggerd` are all started as on-road processes.
+  </Step>
+  <Step title="selfdrived waits for CarParams">
+    `selfdrived.py` blocks on `CarParams` being written to the params store, which happens after `pandad` fingerprints the connected vehicle.
+  </Step>
+  <Step title="control loop runs">
+    Once CarParams is available, `controlsd.py` and `plannerd.py` initialize their controllers and enter their real-time loops.
+  </Step>
+</Steps>
+
+## Inter-process communication
+
+All processes communicate through **cereal** — comma's messaging library built on Cap'n Proto schemas serialized over either ZMQ (socket-based) or msgq (shared-memory, lower latency).
+
+Each message type is defined in the cereal schema and has a single publisher. Subscribers declare which topics they consume at startup using `SubMaster`, and publishers use `PubMaster`. This pub/sub model means processes never call each other directly — they only read and write to the message bus.
+
+<Note>
+  Camera frames are too large for the cereal message bus and instead travel through **VisionIPC**, a separate shared-memory transport. `modeld` and `dmonitoringmodeld` subscribe to camera streams through a `VisionIpcClient`.
+</Note>
+
+Key message topics and their publishers:
+
+| Topic | Publisher | Consumers |
+|---|---|---|
+| `carState` | `pandad` | `selfdrived`, `controlsd`, `plannerd` |
+| `modelV2` | `modeld` | `plannerd`, `controlsd`, `selfdrived` |
+| `selfdriveState` | `selfdrived` | `controlsd`, UI |
+| `longitudinalPlan` | `plannerd` | `controlsd` |
+| `carControl` | `controlsd` | `pandad`, `plannerd` |
+| `driverMonitoringState` | `dmonitoringmodeld` | `selfdrived` |
+| `managerState` | `manager` | UI, logging |
+
+## Data flow: cameras to car
+
+The full pipeline from sensor input to actuator output follows this path:
+
+1. **camerad** captures frames from road-facing and wide-angle cameras and publishes them to VisionIPC streams.
+2. **modeld** reads camera frames, runs the supercombo model, and publishes `modelV2` — which includes predicted trajectories, velocity, and desired curvature.
+3. **plannerd** subscribes to `modelV2` and `radarState` to build a `longitudinalPlan`, resolving the desired acceleration profile.
+4. **controlsd** subscribes to `longitudinalPlan`, `modelV2`, and `selfdriveState` to compute lateral and longitudinal actuator commands, publishing `carControl`.
+5. **pandad** reads `carControl` and translates the actuator values into CAN frames sent to the vehicle over the panda hardware interface.
+
+In parallel, **dmonitoringmodeld** processes the driver camera independently and publishes `driverMonitoringState`, which **selfdrived** uses to determine whether to issue distraction or drowsiness alerts.
+
+## Controller types
+
+`controlsd.py` selects a lateral controller at startup based on the car's `CarParams`:
+
+- **LatControlTorque** — torque-based control, used on most supported vehicles
+- **LatControlPID** — PID controller for lateral position
+- **LatControlAngle** — direct steering angle control for steer-by-wire vehicles
+
+Longitudinal control is handled by `LongControl`, which computes the required acceleration and deceleration to follow the plan from `plannerd`.
+
+## System and selfdrive directories
+
+The codebase is split between two top-level directories:
+
+- **`system/`** — infrastructure: `manager`, `camerad`, `loggerd`, `athena`, `hardware` abstraction, and update management
+- **`selfdrive/`** — driving logic: `controls`, `modeld`, `selfdrived`, `locationd`, `monitoring`, and car interfaces

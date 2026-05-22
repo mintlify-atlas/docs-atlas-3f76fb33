@@ -1,0 +1,105 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "openpilot",
+  "projectDescription": "An open-source operating system for robotics that upgrades driver assistance systems on 300+ supported cars with adaptive cruise control, automated lane centering, and driver monitoring.",
+  "theme": "aspen",
+  "primaryColor": "#7c7c7c",
+  "lightColor": "#080808",
+  "darkColor": "#cdcdcd",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "supported-hardware"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "concepts/how-it-works",
+              "concepts/safety",
+              "concepts/limitations"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/car-port",
+              "guides/replay-a-drive",
+              "guides/development-environment",
+              "guides/simulation"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/overview",
+              "contributing/architecture",
+              "contributing/roadmap"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "System",
+            "pages": [
+              "reference/system-overview",
+              "reference/processes",
+              "reference/messaging"
+            ]
+          },
+          {
+            "group": "Car Integration",
+            "pages": [
+              "reference/car-interface",
+              "reference/supported-cars",
+              "reference/safety-model"
+            ]
+          },
+          {
+            "group": "Tools",
+            "pages": [
+              "reference/tools-overview",
+              "reference/cabana",
+              "reference/plotjuggler",
+              "reference/replay"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Adaptive Cruise Control (ACC) — replaces stock ACC with openpilot's model-based system",
+    "Automated Lane Centering (ALC) — vision-based lateral control using neural network models",
+    "Driver Monitoring (DM) — camera-based alertness detection to keep drivers attentive",
+    "Forward Collision Warning (FCW) — detects potential collisions and alerts the driver",
+    "Lane Departure Warning (LDW) — warns when the vehicle drifts from its lane",
+    "300+ supported cars across multiple brands via the opendbc integration layer",
+    "ISO 26262 / FMVSS-compliant safety model enforced in hardware (panda)",
+    "Developer tools: route replay, CAN bus analysis (cabana), simulator, joystick control"
+  ],
+  "publicApiSurface": [
+    "opendbc/car/[brand]/interface.py — CarInterface: getCarParams(), update(), apply()",
+    "opendbc/car/[brand]/carstate.py — CarState message builder from CAN",
+    "opendbc/car/[brand]/carcontroller.py — CarControl actuator output",
+    "selfdrive/controls/controlsd.py — main control loop daemon",
+    "selfdrive/selfdrived/selfdrived.py — high-level state machine",
+    "selfdrive/modeld/modeld.py — neural network model runner (driving policy)",
+    "selfdrive/monitoring/dmonitoringd.py — driver monitoring daemon",
+    "system/manager/manager.py — process manager / supervisor",
+    "cereal/ — Cap'n Proto message schema definitions for all IPC",
+    "tools/replay/replay — route replay CLI tool",
+    "tools/cabana/ — CAN bus analysis GUI",
+    "tools/op.sh — development environment setup script"
+  ]
+}

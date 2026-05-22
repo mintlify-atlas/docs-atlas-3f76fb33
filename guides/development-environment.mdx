@@ -1,0 +1,171 @@
+---
+title: "Set up openpilot for development on Ubuntu or macOS"
+description: "Install and configure a local openpilot development environment on Ubuntu 24.04, macOS, or Windows via WSL2 using the setup script."
+---
+
+Ubuntu 24.04 is the primary development target for openpilot, and all CI runs against it. Most of openpilot also works natively on macOS. On Windows, [WSL2](https://docs.microsoft.com/en-us/windows/wsl/about) provides a near-native Ubuntu experience and is the recommended path for Windows developers. Running natively on any other system is not currently supported.
+
+openpilot requires **Python 3.12.3** (up to, but not including, 3.13). The build system is [SCons](https://scons.org/).
+
+## Setup
+
+<Tabs>
+  <Tab title="Ubuntu 24.04">
+    <Steps>
+      <Step title="Clone the repository">
+        ```bash
+        git clone https://github.com/commaai/openpilot.git
+        cd openpilot
+        ```
+      </Step>
+
+      <Step title="Run the setup script">
+        The setup script installs all system dependencies and creates a Python virtual environment under `.venv/`:
+
+        ```bash
+        tools/op.sh setup
+        ```
+      </Step>
+
+      <Step title="Activate the Python virtual environment">
+        All Python tooling must run inside the virtual environment:
+
+        ```bash
+        source .venv/bin/activate
+        ```
+
+        Add this line to your `~/.bashrc` to activate the environment automatically in new shells.
+      </Step>
+
+      <Step title="Build openpilot">
+        openpilot uses SCons as its build system. The `-u` flag runs the build from any subdirectory:
+
+        ```bash
+        scons -u
+        ```
+
+        The first build takes several minutes. Subsequent builds are incremental.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="macOS">
+    <Steps>
+      <Step title="Clone the repository">
+        ```bash
+        git clone https://github.com/commaai/openpilot.git
+        cd openpilot
+        ```
+      </Step>
+
+      <Step title="Run the setup script">
+        The same setup script works on macOS and handles macOS-specific dependencies:
+
+        ```bash
+        tools/op.sh setup
+        ```
+      </Step>
+
+      <Step title="Activate the Python virtual environment">
+        ```bash
+        source .venv/bin/activate
+        ```
+      </Step>
+
+      <Step title="Build openpilot">
+        ```bash
+        scons -u
+        ```
+      </Step>
+    </Steps>
+
+    <Note>
+      Some openpilot components are Linux-only and will not build or run on macOS. The core tools, replay, and most Python utilities work without issues.
+    </Note>
+  </Tab>
+
+  <Tab title="Windows (WSL2)">
+    <Steps>
+      <Step title="Install WSL2 with Ubuntu 24.04">
+        Open PowerShell as Administrator and run:
+
+        ```powershell
+        wsl --install -d Ubuntu-24.04
+        ```
+
+        Restart your machine if prompted. For detailed instructions, see the [Microsoft WSL installation guide](https://docs.microsoft.com/en-us/windows/wsl/install).
+      </Step>
+
+      <Step title="Open an Ubuntu WSL2 terminal">
+        Launch **Ubuntu 24.04** from the Start menu or run `wsl` in PowerShell.
+      </Step>
+
+      <Step title="Clone the repository">
+        Run the following inside your WSL2 Ubuntu environment:
+
+        ```bash
+        git clone https://github.com/commaai/openpilot.git
+        cd openpilot
+        ```
+      </Step>
+
+      <Step title="Run the setup script">
+        ```bash
+        tools/op.sh setup
+        ```
+      </Step>
+
+      <Step title="Activate the Python virtual environment">
+        ```bash
+        source .venv/bin/activate
+        ```
+      </Step>
+
+      <Step title="Build openpilot">
+        ```bash
+        scons -u
+        ```
+      </Step>
+
+      <Step title="Configure GPU acceleration for GUI apps (optional)">
+        If you experience performance issues with the UI or simulator, enable hardware acceleration by adding the following to your `~/.bashrc`:
+
+        ```bash
+        export GALLIUM_DRIVER=d3d12
+        ```
+
+        For instructions on running graphical applications in WSL2, see [Microsoft's WSL GUI guide](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps).
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Verify the setup
+
+After building, confirm everything is working by running the unit tests:
+
+```bash
+pytest selfdrive/tests/
+```
+
+## Project structure
+
+The `tools/` directory contains the developer utilities you will use most often:
+
+```
+tools/
+├── cabana/        # View and plot CAN messages from drives or in realtime
+├── camerastream/  # Stream cameras over the network
+├── joystick/      # Control your car with a joystick
+├── lib/           # Libraries for reading openpilot logs
+├── plotjuggler/   # Plot openpilot logs
+├── replay/        # Replay drives and mock openpilot services
+├── scripts/       # Miscellaneous scripts
+├── serial/        # Tools for the comma serial
+├── sim/           # Run openpilot in a simulator
+└── webcam/        # Run openpilot on a PC with webcams
+```
+
+<Tip>
+  Learn the openpilot ecosystem hands-on by playing the [CTF](https://github.com/commaai/openpilot/blob/master/tools/CTF.md). It walks through many of the tools and workflows used in day-to-day development.
+</Tip>

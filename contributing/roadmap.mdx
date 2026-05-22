@@ -1,0 +1,56 @@
+---
+title: "openpilot 1.0 roadmap: end-to-end driving and more"
+description: "Upcoming features and milestones for openpilot, including end-to-end driving policy, sleep detection, and rolling CI-driven releases."
+---
+
+The openpilot roadmap lives in the repository and on GitHub. The source of truth for major release goals is [`docs/contributing/roadmap.md`](https://github.com/commaai/openpilot/blob/master/docs/contributing/roadmap.md) in the repo, while GitHub Milestones and Projects track the finer-grained work leading up to each release. For real-time discussion on work in progress, the `#current-projects` channel on Discord is the most active place to follow along.
+
+<Info>
+  The items below reflect the roadmap as published in the repository. For the most current status, check the [live GitHub resources](#github-resources) linked at the bottom of this page — milestones and projects are updated continuously as work lands.
+</Info>
+
+## openpilot 1.0
+
+openpilot 1.0 will ship a fully end-to-end driving policy — the culmination of years of model research and data collection from comma devices in the field.
+
+<Steps>
+  <Step title="End-to-end longitudinal control in Chill mode">
+    The driving model will handle acceleration and braking decisions directly in Chill mode, replacing the rule-based longitudinal planner with learned behavior from real-world driving data.
+  </Step>
+  <Step title="Driver monitoring with sleep detection">
+    The driver monitoring system will gain sleep detection, improving its ability to identify and alert on the most dangerous form of driver inattention.
+  </Step>
+  <Step title="Rolling updates pushed by CI">
+    Release delivery will shift to a rolling model where CI builds and pushes updates automatically, reducing the gap between when changes land and when users receive them.
+  </Step>
+  <Step title="panda safety 1.0">
+    Safety constraints in the panda firmware will reach a stable 1.0 API. Tracked in the [panda safety 1.0 project](https://github.com/orgs/commaai/projects/27).
+  </Step>
+</Steps>
+
+## GitHub resources
+
+The following GitHub resources track active and upcoming work across openpilot:
+
+<CardGroup cols={2}>
+  <Card title="Milestones" icon="flag" href="https://github.com/commaai/openpilot/milestones">
+    Minor release milestones with associated issues and pull requests.
+  </Card>
+  <Card title="Projects" icon="layout-list" href="https://github.com/commaai/openpilot/projects?query=is%3Aopen">
+    Shorter-term projects not tied to a specific release. Tracks ongoing work across the codebase.
+  </Card>
+  <Card title="Bounties" icon="coins" href="https://comma.ai/bounties">
+    Paid individual issues. A good entry point for contributors looking for well-scoped work with clear acceptance criteria.
+  </Card>
+  <Card title="openpilot bounties project" icon="circle-check" href="https://github.com/orgs/commaai/projects/26/views/1?pane=info">
+    The canonical list of open bounties with detailed expectations for each item.
+  </Card>
+</CardGroup>
+
+## Community discussion
+
+Active development discussion happens in the [`#current-projects`](https://discord.com/channels/469524606043160576/1249579909739708446) channel on the [comma Discord](https://discord.comma.ai). This is where contributors share work-in-progress, ask questions about roadmap items, and coordinate on larger efforts before opening PRs.
+
+<Tip>
+  If you're planning to work on something that touches a roadmap item, check `#current-projects` first. Someone may already be working on it, or a maintainer may have useful context on what approach is most likely to land.
+</Tip>

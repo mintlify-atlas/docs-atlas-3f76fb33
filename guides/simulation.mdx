@@ -1,0 +1,97 @@
+---
+title: "Run openpilot in the MetaDrive simulator on desktop"
+description: "Test openpilot without a real car or comma device by running the full control stack in MetaDrive simulation using the included bridge."
+---
+
+Simulation lets you run a full openpilot stack — controls, planning, and perception — without a physical car or comma device. openpilot uses the [MetaDrive simulator](https://github.com/metadriverse/metadrive) via a bridge process that translates between openpilot's internal message bus and the simulator's API. This is useful for validating control logic changes, testing new features, and iterating quickly without any road time.
+
+## Prerequisites
+
+The simulator requires the `tools` optional dependencies, which include the MetaDrive package. Install them into your virtual environment:
+
+```bash
+pip install -e ".[tools]"
+```
+
+<Note>
+  MetaDrive is only available on x86_64 (AMD64) machines. It is not supported on ARM (aarch64), including Apple Silicon Macs running Linux in a VM.
+</Note>
+
+## Running the simulation
+
+The simulation consists of two processes: the openpilot stack and the MetaDrive bridge. Start them in separate terminals.
+
+<Steps>
+  <Step title="Start openpilot">
+    Launch the openpilot processes using the simulator launch script:
+
+    ```bash
+    ./tools/sim/launch_openpilot.sh
+    ```
+
+    This starts all the openpilot daemons configured for simulator use.
+  </Step>
+
+  <Step title="Start the MetaDrive bridge">
+    In a second terminal, start the bridge process. The bridge connects the MetaDrive simulator to openpilot's message bus:
+
+    ```bash
+    cd tools/sim
+    ./run_bridge.py
+    ```
+
+    A MetaDrive window will open showing a simulated driving environment.
+  </Step>
+
+  <Step title="Engage openpilot">
+    With both processes running, use the keyboard controls in the MetaDrive window to interact with the simulation:
+
+    | Key | Action |
+    |-----|--------|
+    | `2` | Engage openpilot (also decreases cruise speed) |
+    | `1` | Cruise resume / increase speed |
+    | `3` | Cruise cancel |
+    | `S` | Disengage (simulates a brake press) |
+    | `r` | Reset simulation |
+    | `i` | Toggle ignition |
+    | `q` | Exit all |
+    | `w a s d` | Manual vehicle control |
+
+    Press `2` to engage openpilot, then `1` to increase the cruise speed.
+  </Step>
+</Steps>
+
+## Bridge options
+
+The bridge supports several flags for different testing scenarios:
+
+```bash
+./run_bridge.py --help
+```
+
+| Flag | Description |
+|------|-------------|
+| `--joystick` | Control the simulated car with a physical joystick |
+| `--high_quality` | Enable higher-quality rendering in MetaDrive |
+| `--dual_camera` | Enable a second (wide) camera to simulate the comma three/four dual-camera setup |
+
+Example with dual camera and high quality:
+
+```bash
+./run_bridge.py --dual_camera --high_quality
+```
+
+## Webcam mode
+
+If you want to test openpilot's vision pipeline with real camera input rather than a simulator, `tools/webcam/` provides an alternative. Webcam mode runs openpilot using USB or built-in webcams on your PC as camera inputs — no comma device required.
+
+<Warning>
+  Webcam mode is for development and testing only. Do not use webcam mode to operate a real car on public roads.
+</Warning>
+
+## Tips for simulation development
+
+- Use the `--high_quality` flag when you need accurate visual inputs for testing the vision model.
+- Use `--dual_camera` if your code paths depend on the wide-angle camera stream.
+- Combine simulation with the [replay tool](/guides/replay-a-drive) to test against recorded real-world data alongside synthetic scenarios.
+- Run `selfdrive/ui/ui.py` alongside the simulation to see openpilot's UI overlays in real time.

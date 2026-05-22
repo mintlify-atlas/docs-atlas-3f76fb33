@@ -1,81 +1,112 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Install openpilot and take your first assisted drive"
+description: "Install openpilot on a comma four device and take your first assisted drive with Adaptive Cruise Control and Automated Lane Centering."
 ---
 
-## Get started in three steps
+This guide walks you through everything you need to install openpilot on a comma four device and complete your first assisted drive. By the end, your car will have Adaptive Cruise Control (ACC), Automated Lane Centering (ALC), Forward Collision Warning (FCW), and Lane Departure Warning (LDW) powered by openpilot.
 
-Get your documentation site running locally and make your first customization.
+<Note>
+  openpilot is a Level 2 driver assistance system. The driver must remain attentive and in control at all times. openpilot does not make your car autonomous.
+</Note>
 
-### Step 1: Set up your local environment
+## Prerequisites
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+Before you begin, confirm you have:
 
-### Step 2: Deploy your changes
+- A [supported car](/reference/supported-cars) (300+ makes, models, and years are supported)
+- A [comma four](https://comma.ai/shop/comma-four) device
+- The correct [car harness](https://comma.ai/shop/car-harness) for your vehicle
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+## Installation
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Steps>
+  <Step title="Get a supported car and car harness">
+    Check that your car is on the [supported cars list](/reference/supported-cars). openpilot works with 300+ vehicles across most major brands.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    Once you confirm support, order the matching [car harness](https://comma.ai/shop/car-harness) for your specific make, model, and year. The harness plugs into your car's existing ADAS connector — no permanent modifications required.
+  </Step>
 
-### Step 3: Go live
+  <Step title="Get a comma four device">
+    The comma four is the only officially supported device for running openpilot in a car. Order one from [comma.ai/shop/comma-four](https://comma.ai/shop/comma-four).
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    See [supported hardware](/supported-hardware) for full device specs and accessory details.
+  </Step>
+
+  <Step title="Install openpilot on the device">
+    During the comma four setup flow, you are prompted to enter a software URL. Enter the following URL to install openpilot:
+
+    ```
+    openpilot.comma.ai
+    ```
+
+    Alternatively, run the one-line installer from a terminal:
+
+    ```bash
+    bash <(curl -fsSL openpilot.comma.ai)
+    ```
+
+    This installs the latest release branch. If you want a different branch, see the branch options below.
+
+    <Tabs>
+      <Tab title="Release (recommended)">
+        The stable release branch. Recommended for all daily drivers.
+
+        | Device | Branch | URL |
+        |--------|--------|-----|
+        | comma four | `release-mici` | `openpilot.comma.ai` |
+        | comma 3X | `release-tizi` | `openpilot.comma.ai` |
+      </Tab>
+      <Tab title="Staging">
+        The staging branch receives new releases slightly before the stable channel. Useful if you want to preview an upcoming release.
+
+        | Device | Branch | URL |
+        |--------|--------|-----|
+        | comma four | `release-mici-staging` | `openpilot-test.comma.ai` |
+        | comma 3X | `release-tizi-staging` | `openpilot-test.comma.ai` |
+      </Tab>
+      <Tab title="Nightly">
+        The bleeding edge development branch. Not recommended for daily driving — expect instability.
+
+        | Device | Branch | URL |
+        |--------|--------|-----|
+        | comma four / comma 3X | `nightly` | `openpilot-nightly.comma.ai` |
+        | comma four / comma 3X | `nightly-dev` | `installer.comma.ai/commaai/nightly-dev` |
+
+        `nightly-dev` includes experimental features for some cars in addition to the latest development changes.
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Mount and connect the device">
+    Follow the official installation guide at [comma.ai/setup](https://comma.ai/setup) to:
+
+    1. Plug the car harness into your vehicle's ADAS connector (typically behind the rearview mirror or in the engine bay, depending on your car).
+    2. Mount the comma four on your windshield using the included mount.
+    3. Connect the comma four to the car harness via the included USB-C cable.
+
+    The device powers on automatically when you start the car.
+  </Step>
+
+  <Step title="Take your first assisted drive">
+    Start your car and let openpilot finish its startup sequence. Once ready:
+
+    1. Accelerate to a speed above the minimum engagement threshold (varies by car).
+    2. Engage openpilot using your car's existing cruise control stalk or button — the exact control depends on your vehicle.
+    3. Keep your hands on the wheel and eyes on the road. openpilot will take over lane centering and speed control.
+
+    <Tip>
+      openpilot's driver monitoring camera watches for distraction and drowsiness. Keep your eyes on the road — repeated inattention warnings will disengage the system.
+    </Tip>
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Supported hardware" icon="microchip" href="/supported-hardware">
+    Details on the comma four device, car harnesses, and alternative hardware options
+  </Card>
+  <Card title="Supported cars" icon="car" href="/reference/supported-cars">
+    Browse the full list of 300+ supported makes, models, and years
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

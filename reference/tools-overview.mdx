@@ -1,0 +1,101 @@
+---
+title: "openpilot developer tools: cabana, replay, simulator"
+description: "Overview of openpilot developer tools including cabana, replay, plotjuggler, and the MetaDrive simulator for debugging and developing car ports."
+---
+
+The `tools/` directory in the openpilot repository contains the full set of developer utilities for working with CAN data, replaying drives, visualizing logs, running the simulator, and debugging car controls. These tools are designed to run on your development machine rather than on the comma device itself, and they give you a local environment that closely mirrors what openpilot sees while driving.
+
+## System requirements
+
+openpilot is developed and tested on **Ubuntu 24.04**, which is the primary supported platform for the developer tools. Most tools also work on macOS. Windows users can use WSL 2 with the `Ubuntu-24.04` distribution for a near-native experience.
+
+<Note>
+If you are running WSL 2 and see performance issues with UI or simulator graphics, set `GALLIUM_DRIVER=d3d12` before running GUI commands, or add `export GALLIUM_DRIVER=d3d12` to your `~/.bashrc`.
+</Note>
+
+### Setting up your development environment
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/commaai/openpilot.git
+    ```
+  </Step>
+  <Step title="Run the setup script">
+    ```bash
+    cd openpilot
+    tools/op.sh setup
+    ```
+  </Step>
+  <Step title="Activate the Python virtual environment">
+    ```bash
+    source .venv/bin/activate
+    ```
+  </Step>
+  <Step title="Build openpilot">
+    ```bash
+    scons -u
+    ```
+  </Step>
+</Steps>
+
+## Directory structure
+
+```
+tools/
+├── cabana/             # View and plot CAN messages from drives or in realtime
+├── camerastream/       # Stream cameras over the network
+├── joystick/           # Control your car with a joystick or keyboard
+├── lib/                # Libraries for reading openpilot logs
+├── plotjuggler/        # Plot openpilot logs with PlotJuggler
+├── replay/             # Replay drives and mock openpilot services
+├── scripts/            # Miscellaneous utility scripts
+├── serial/             # Tools for using the comma serial
+├── sim/                # Run openpilot in the MetaDrive simulator
+└── webcam/             # Run openpilot on a PC with webcams
+```
+
+## Major tools
+
+<CardGroup cols={2}>
+  <Card title="Cabana" icon="chart-line" href="/reference/cabana">
+    View, decode, and plot raw CAN bus messages from recorded drives or live from a connected comma device or panda. Integrates with the opendbc DBC library for signal decoding.
+  </Card>
+  <Card title="PlotJuggler" icon="chart-scatter" href="/reference/plotjuggler">
+    Visualize openpilot log time series data. Includes custom plugins for parsing openpilot log formats and pre-built layouts for common tuning workflows.
+  </Card>
+  <Card title="Replay" icon="rotate-ccw" href="/reference/replay">
+    Replay any recorded drive and mock all openpilot services, letting you run and test openpilot code against real data without hardware.
+  </Card>
+  <Card title="Simulator" icon="car" href="/guides/simulation">
+    Run openpilot in the MetaDrive simulator via the bridge in `tools/sim/`. Supports joystick input and dual camera mode.
+  </Card>
+</CardGroup>
+
+## All tools at a glance
+
+| Tool | Location | Purpose |
+|---|---|---|
+| Cabana | `tools/cabana/` | CAN message viewer and DBC editor |
+| PlotJuggler | `tools/plotjuggler/` | Time series log visualization |
+| Replay | `tools/replay/` | Drive replay and service mocking |
+| Simulator | `tools/sim/` | Run openpilot in MetaDrive |
+| Joystick | `tools/joystick/` | Debug controls with a joystick or keyboard |
+| Camerastream | `tools/camerastream/` | Stream cameras over the network |
+| Webcam | `tools/webcam/` | Run openpilot on a PC with standard webcams |
+| Scripts | `tools/scripts/` | Miscellaneous developer utility scripts |
+
+## Learning the tools with the CTF
+
+<Tip>
+The openpilot CTF is the fastest way to get hands-on with the developer tools. All flags are hidden in the route `0c7f0c7f0c7f0c7f|2021-10-13--13-00-00`. Start with replay and the UI, then work through the tools in `tools/` and `selfdrive/debug/`. See [tools/CTF.md](https://github.com/commaai/openpilot/blob/master/tools/CTF.md) for the full instructions.
+
+```bash
+# Start the CTF route replay
+cd tools/replay
+./replay '0c7f0c7f0c7f0c7f|2021-10-13--13-00-00' --dcam --ecam
+
+# Start the UI in another terminal
+selfdrive/ui/ui
+```
+</Tip>

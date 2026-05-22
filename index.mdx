@@ -1,133 +1,64 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "openpilot: open-source driver assistance for 300+ cars"
+description: "openpilot is an open-source operating system for robotics that upgrades driver assistance on 300+ supported cars with ACC, ALC, and driver monitoring."
 ---
 
-## Setting up
+openpilot is an open-source driver assistance system built by [comma.ai](https://comma.ai). It replaces and enhances the stock Adaptive Cruise Control (ACC), Automated Lane Centering (ALC), Forward Collision Warning (FCW), and Lane Departure Warning (LDW) systems on 300+ supported vehicles — all running on the comma four device.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install openpilot on your comma four and get driving in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Supported hardware" icon="microchip" href="/supported-hardware">
+    Learn about the comma four device and compatible car harnesses
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="How openpilot works" icon="brain" href="/concepts/how-it-works">
+    Understand the neural network models, control loop, and system architecture
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Supported cars" icon="car" href="/reference/supported-cars">
+    Browse the 300+ cars with openpilot support across all major brands
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What openpilot does
 
-Everything you need to create world-class documentation.
+openpilot provides Level 2 driver assistance — meaning the driver must remain alert and in control at all times. When engaged, it handles:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+- **Adaptive Cruise Control (ACC)** — maintains your set speed and follows the vehicle ahead
+- **Automated Lane Centering (ALC)** — steers the car to stay centered in the lane
+- **Forward Collision Warning (FCW)** — alerts you to potential frontal collisions
+- **Lane Departure Warning (LDW)** — warns when the car drifts from its lane
+- **Driver Monitoring (DM)** — watches for distracted or drowsy driving using the cabin camera
 
-## Make your content agent ready
+<Note>
+  openpilot requires the driver to remain attentive and ready to take manual control at any time. It is a Level 2 driver assistance system, not autonomous driving.
+</Note>
 
-Make your docs work for humans and AI agents alike.
+## For developers
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
+openpilot is fully open source under the MIT license. The codebase is written primarily in Python and C++, and the project welcomes contributions from the community.
 
-## Need inspiration?
+<CardGroup cols={2}>
+  <Card title="Development environment" icon="laptop-code" href="/guides/development-environment">
+    Set up a local dev environment on Ubuntu or macOS
+  </Card>
+  <Card title="Port a new car" icon="wrench" href="/guides/car-port">
+    Add openpilot support for a new car make or model
+  </Card>
+  <Card title="Replay a drive" icon="rotate-left" href="/guides/replay-a-drive">
+    Debug and develop using recorded route data
+  </Card>
+  <Card title="System architecture" icon="sitemap" href="/contributing/architecture">
+    Explore openpilot's process architecture and messaging layer
+  </Card>
+</CardGroup>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## Quick install
+
+The fastest way to get started is the one-line installer:
+
+```bash
+bash <(curl -fsSL openpilot.comma.ai)
+```
+
+This installs the latest release branch onto your comma four. For development, see the [development environment guide](/guides/development-environment).
